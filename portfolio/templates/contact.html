@@ -1,1 +1,47 @@
-{% extends 'base.html' %}{% block title %}Contact | Jainam Saraiya{% endblock %}{% block content %}<section class="inner-hero wrap"><div class="section-kicker">CONTACT / COLLABORATION</div><h1>Let's make something<br><em>meaningful.</em></h1><p>Have a software project, career opportunity or collaboration in mind? Send an email and let's start the conversation.</p><div class="hero-buttons"><a class="button button-primary" href="mailto:jainamsaraiya9@gmail.com?subject=Let's%20collaborate">Send an email ↗</a><a class="button button-outline" href="https://www.linkedin.com/in/jainam-bharvad/" target="_blank" rel="noopener noreferrer">Find me on LinkedIn ↗</a></div></section><section class="section wrap"><div class="contact-panels"><div><div class="section-kicker">EMAIL</div><h2>Start with <em>hello.</em></h2><a class="contact-big-link" href="mailto:jainamsaraiya9@gmail.com">jainamsaraiya9@gmail.com ↗</a><p>For projects, collaborations and professional opportunities.</p></div><div><div class="section-kicker">ELSEWHERE</div><h2>Stay <em>connected.</em></h2><a class="contact-big-link" href="https://github.com/jainambharvad9" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="contact-big-link" href="https://www.linkedin.com/in/jainam-bharvad/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><p>Based in Gujarat, India.</p></div></div></section>{% endblock %}
+{% extends 'base.html' %}{% block title %}Contact | Jainam Saraiya{% endblock %}
+{% block content %}
+<section class="inner-hero wrap">
+  <div class="section-kicker">CONTACT / COLLABORATION</div>
+  <h1>Let's make something<br><em>meaningful.</em></h1>
+  <p>Have a software project, career opportunity or collaboration in mind? Tell me about it.</p>
+  <div class="hero-buttons">
+    <a class="button button-primary" href="{% if contact_ready %}#contact-form{% else %}mailto:{{ contact_email }}{% endif %}">Send a message ↗</a>
+    <a class="button button-outline" href="https://www.linkedin.com/in/jainam-bharvad/" target="_blank" rel="noopener noreferrer">Find me on LinkedIn ↗</a>
+  </div>
+</section>
+<section class="section wrap contact-layout" id="contact-form">
+  <div class="contact-form-panel">
+    <div class="section-kicker">GET IN TOUCH</div>
+    <h2>Start with <em>hello.</em></h2>
+    {% if sent %}<p class="contact-status success" role="status">Thanks! Your message was sent to the email service. I'll be in touch as soon as I can.</p>{% endif %}
+    {% if delivery_error %}<p class="contact-status error" role="alert">{{ delivery_error }}</p>{% endif %}
+    {% if contact_ready %}
+      <form method="post" action="{% url 'contact' %}#contact-form" class="contact-form">
+        {% csrf_token %}
+        <div class="contact-form-grid">
+          <div><label for="{{ form.name.id_for_label }}">Your name</label>{{ form.name }}{{ form.name.errors }}</div>
+          <div><label for="{{ form.email.id_for_label }}">Email address</label>{{ form.email }}{{ form.email.errors }}</div>
+        </div>
+        <div><label for="{{ form.subject.id_for_label }}">Subject</label>{{ form.subject }}{{ form.subject.errors }}</div>
+        <div><label for="{{ form.message.id_for_label }}">Message</label>{{ form.message }}{{ form.message.errors }}</div>
+        <div class="contact-honeypot" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Leave this field empty</label>{{ form.website }}</div>
+        {{ form.website.errors }}
+        <p class="contact-disclaimer">Your details will be used to respond to your inquiry.</p>
+        <button class="button button-primary" type="submit">Send message ↗</button>
+      </form>
+    {% else %}
+      <p>The web form is temporarily unavailable. You can reach me directly by email or LinkedIn.</p>
+      <a class="button button-primary" href="mailto:{{ contact_email }}">Send an email ↗</a>
+    {% endif %}
+  </div>
+  <aside class="contact-details">
+    <div class="section-kicker">EMAIL</div>
+    <a class="contact-big-link" href="mailto:{{ contact_email }}">{{ contact_email }} ↗</a>
+    <p>For projects, collaborations and professional opportunities.</p>
+    <div class="section-kicker">ELSEWHERE</div>
+    <a class="contact-big-link" href="https://github.com/jainambharvad9" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <a class="contact-big-link" href="https://www.linkedin.com/in/jainam-bharvad/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+    <p>Based in Gujarat, India.</p>
+  </aside>
+</section>
+{% endblock %}

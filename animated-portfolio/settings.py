@@ -143,3 +143,26 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # WhiteNoise configuration
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Contact form: disabled unless a delivery provider and verified recipient are
+# configured. Keep credentials in Render environment variables, never source.
+CONTACT_TRANSPORT = os.environ.get('CONTACT_TRANSPORT', '').strip().lower()
+CONTACT_RECIPIENT = os.environ.get('CONTACT_RECIPIENT', '').strip()
+CONTACT_FROM_EMAIL = os.environ.get('CONTACT_FROM_EMAIL', '').strip()
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '').strip()
+
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')
+EMAIL_TIMEOUT = 8
+
+# Render terminates TLS at its proxy. This lets Django verify the form Origin
+# against HTTPS correctly and mark its CSRF and session cookies as secure.
+if os.environ.get('RENDER') or os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True

@@ -14,11 +14,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-fallback-key-for-development')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
+DEBUG = (os.environ.get('DEBUG', 'False').lower() == 'true'
+         and not os.environ.get('RENDER')
+         and not os.environ.get('RENDER_EXTERNAL_HOSTNAME'))
 
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
+# Render provides the deployment hostname. Keep development hosts available,
+# and permit intentional additional domains via ALLOWED_HOSTS.
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if render_host:
+    ALLOWED_HOSTS.append(render_host)
+else:
+    ALLOWED_HOSTS.append('.onrender.com')
+ALLOWED_HOSTS += [host.strip() for host in os.environ.get('ALLOWED_HOSTS', '').split(',')
+                  if host.strip() and host.strip() != '*']
 
 # Application definition
 INSTALLED_APPS = [
